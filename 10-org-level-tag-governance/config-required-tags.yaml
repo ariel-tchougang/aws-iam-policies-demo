@@ -1,0 +1,46 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  IAM policies demo - example 10. AWS Config managed rule REQUIRED_TAGS:
+  flags EC2 instances that miss the team / project / environment tags or use a
+  value outside the approved lists (detective control, nothing is blocked).
+  PREREQUISITE: AWS Config must already be recording in this account and Region
+  (configuration recorder + delivery channel), at least for AWS::EC2::Instance.
+
+Parameters:
+  TeamValues:
+    Type: String
+    Default: platform,data,security
+    Description: Allowed values for the team tag (comma-separated)
+  ProjectValues:
+    Type: String
+    Default: apollo,athena,zeus
+    Description: Allowed values for the project tag (comma-separated)
+  EnvironmentValues:
+    Type: String
+    Default: dev,staging,prod
+    Description: Allowed values for the environment tag (comma-separated)
+
+Resources:
+  RequiredTagsRule:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: iam-policies-demo-ec2-required-tags
+      Description: EC2 instances must have the team, project and environment tags with approved values
+      Scope:
+        ComplianceResourceTypes:
+          - AWS::EC2::Instance
+      Source:
+        Owner: AWS
+        SourceIdentifier: REQUIRED_TAGS
+      InputParameters:
+        tag1Key: team
+        tag1Value: !Ref TeamValues
+        tag2Key: project
+        tag2Value: !Ref ProjectValues
+        tag3Key: environment
+        tag3Value: !Ref EnvironmentValues
+
+Outputs:
+  ConfigRuleName:
+    Description: Name of the Config rule (for get-compliance-details-by-config-rule)
+    Value: !Ref RequiredTagsRule

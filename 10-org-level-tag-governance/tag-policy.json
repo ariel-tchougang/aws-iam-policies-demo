@@ -1,0 +1,73 @@
+{
+  "tags": {
+    "team": {
+      "tag_key": {
+        "@@assign": "team",
+        "@@operators_allowed_for_child_policies": ["@@none"]
+      },
+      "tag_value": {
+        "@@assign": [
+          "platform",
+          "data",
+          "security"
+        ]
+      },
+      "enforced_for": {
+        "@@assign": [
+          "ec2:instance"
+        ]
+      },
+      "report_required_tag_for": {
+        "@@assign": [
+          "ec2:instance"
+        ]
+      }
+    },
+    "project": {
+      "tag_key": {
+        "@@assign": "project",
+        "@@operators_allowed_for_child_policies": ["@@none"]
+      },
+      "tag_value": {
+        "@@assign": [
+          "apollo",
+          "athena",
+          "zeus"
+        ]
+      },
+      "enforced_for": {
+        "@@assign": [
+          "ec2:instance"
+        ]
+      },
+      "report_required_tag_for": {
+        "@@assign": [
+          "ec2:instance"
+        ]
+      }
+    },
+    "environment": {
+      "tag_key": {
+        "@@assign": "environment",
+        "@@operators_allowed_for_child_policies": ["@@none"]
+      },
+      "tag_value": {
+        "@@assign": [
+          "dev",
+          "staging",
+          "prod"
+        ]
+      },
+      "enforced_for": {
+        "@@assign": [
+          "ec2:instance"
+        ]
+      },
+      "report_required_tag_for": {
+        "@@assign": [
+          "ec2:instance"
+        ]
+      }
+    }
+  }
+}

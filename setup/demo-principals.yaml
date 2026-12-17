@@ -1,0 +1,62 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  IAM policies demo - test principals. Two roles tagged with a team
+  (data / platform) that you assume from the CLI, and one IAM user
+  (no credentials) used with the policy simulator. The roles start with
+  NO permissions: each example attaches its own inline policy "demo-policy".
+
+Resources:
+  DataTeamRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: IamPolicyDemo-DataTeam
+      Description: IAM policies demo - member of the data team
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'
+            Action:
+              - sts:AssumeRole
+              - sts:TagSession
+      Tags:
+        - Key: team
+          Value: data
+
+  PlatformTeamRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: IamPolicyDemo-PlatformTeam
+      Description: IAM policies demo - member of the platform team
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'
+            Action:
+              - sts:AssumeRole
+              - sts:TagSession
+      Tags:
+        - Key: team
+          Value: platform
+
+  DemoUser:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: iam-policy-demo-user
+      Tags:
+        - Key: team
+          Value: data
+
+Outputs:
+  DataTeamRoleArn:
+    Description: role_arn for the CLI profile iam-demo-data
+    Value: !GetAtt DataTeamRole.Arn
+  PlatformTeamRoleArn:
+    Description: role_arn for the CLI profile iam-demo-platform
+    Value: !GetAtt PlatformTeamRole.Arn
+  DemoUserArn:
+    Description: IAM user used with the policy simulator (example 09)
+    Value: !GetAtt DemoUser.Arn

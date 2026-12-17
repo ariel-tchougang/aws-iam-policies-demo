@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  IAM policies demo - example 05 (ABAC). Two t3.micro instances in the default
+  VPC, one tagged team=data and one tagged team=platform. IMDSv2 required, no
+  inbound security group rule. Costs a few cents per hour: delete the stack
+  right after the demo.
+
+Parameters:
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: Amazon Linux 2023 AMI (public SSM parameter)
+
+Resources:
+  NoInboundSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: IAM policies demo - ABAC instances, no inbound rule
+      Tags:
+        - Key: Name
+          Value: iam-policies-demo-abac
+
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref LatestAmiId
+        InstanceType: t3.micro
+        SecurityGroupIds:
+          - !GetAtt NoInboundSecurityGroup.GroupId
+        MetadataOptions:
+          HttpEndpoint: enabled
+          HttpTokens: required
+          HttpPutResponseHopLimit: 1
+
+  DataTeamInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      Tags:
+        - Key: Name
+          Value: iam-demo-data-instance
+        - Key: team
+          Value: data
+
+  PlatformTeamInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      Tags:
+        - Key: Name
+          Value: iam-demo-platform-instance
+        - Key: team
+          Value: platform
+
+Outputs:
+  DataInstanceId:
+    Description: Instance tagged team=data
+    Value: !Ref DataTeamInstance
+  PlatformInstanceId:
+    Description: Instance tagged team=platform
+    Value: !Ref PlatformTeamInstance
